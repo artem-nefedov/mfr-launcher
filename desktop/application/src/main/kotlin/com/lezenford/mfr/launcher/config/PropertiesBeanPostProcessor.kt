@@ -1,11 +1,13 @@
 package com.lezenford.mfr.launcher.config
 
+import com.lezenford.mfr.common.protocol.enums.SystemType
 import com.lezenford.mfr.launcher.config.properties.ApplicationProperties
 import com.lezenford.mfr.launcher.config.properties.GameProperties
 import org.springframework.beans.factory.config.BeanPostProcessor
 import org.springframework.context.ApplicationContext
 import org.springframework.context.annotation.Configuration
 import java.nio.file.Path
+import java.nio.file.Paths
 import javax.swing.filechooser.FileSystemView
 import kotlin.io.path.absolute
 import kotlin.io.path.createDirectories
@@ -26,7 +28,8 @@ class PropertiesBeanPostProcessor(
             )
         }
         if (bean is GameProperties) {
-            val gameFolder = applicationContext.getBean(ApplicationProperties::class.java).gameFolder.toAbsolutePath()
+            val applicationProperties = applicationContext.getBean(ApplicationProperties::class.java)
+            val gameFolder = applicationProperties.gameFolder.toAbsolutePath()
             fun Path.resolve() = gameFolder.resolve(this)
             return bean.run {
                 GameProperties(
@@ -57,8 +60,7 @@ class PropertiesBeanPostProcessor(
                         GameProperties.OpenMw(
                             application = application.resolve(),
                             launcher = launcher.resolve(),
-                            configFolder = FileSystemView.getFileSystemView().defaultDirectory.toPath()
-                                .resolve(openMw.configFolder)
+                            configFolder = resolveOpenMwConfigFolder(applicationProperties.platform, openMw.configFolder)
                                 .apply { createDirectories() },
                             configBackupFolder = configBackupFolder.resolve(),
                             configChangeValue = configChangeValue,
@@ -76,5 +78,22 @@ class PropertiesBeanPostProcessor(
             }
         }
         return super.postProcessAfterInitialization(bean, beanName)
+    }
+
+    /**
+     * Папка пользовательских конфигов OpenMW зависит от платформы.
+     * На Windows это <Documents>/My Games/OpenMW, на macOS — ~/Library/Preferences/openmw,
+     * на Linux — ~/.config/openmw. Абсолютный путь из настроек используется как есть.
+     */
+    private fun resolveOpenMwConfigFolder(platform: SystemType, configFolder: Path): Path {
+        if (configFolder.isAbsolute) {
+            return configFolder
+        }
+        return when (platform) {
+            SystemType.WINDOWS ->
+                FileSystemView.getFileSystemView().defaultDirectory.toPath().resolve(configFolder)
+            SystemType.MACOS, SystemType.LINUX ->
+                Paths.get(System.getProperty("user.home")).resolve(configFolder)
+        }
     }
 }

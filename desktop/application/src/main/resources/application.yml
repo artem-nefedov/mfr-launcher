@@ -42,16 +42,16 @@ spring:
 
 application:
   version: 3.3.0
-  platform: WINDOWS
+  platform: MACOS
   server:
     eu-location:
       address: client.mfr.hz.lezenford.com
     ru-location:
       address: client.mfr.yc.lezenford.com
     connectionCount: 32
-  game-folder: game
+  game-folder: /Users/anefedov/work/mw
   readme:
-    local: Manual\readme\index.html
+    local: Manual/readme/index.html
     remote: https://mfr.fullrest.ru/readme
   social:
     forum: https://www.fullrest.ru/forum/forum/300-morrowind-fullrest-repack-i-drugie-proekty-ot-ela/
@@ -68,21 +68,23 @@ game:
     mcp: Morrowind Code Patch.exe
     mge:
       application: MGEXEgui.exe
-      config-backup: mge3\backup\MGE.ini
-      config: mge3\MGE.ini
+      config-backup: mge3/backup/MGE.ini
+      config: mge3/MGE.ini
       templates:
-        high: Optional\MGE\top_PC\MGE.ini
-        middle: Optional\MGE\mid_PC\MGE.ini
-        low: Optional\MGE\low_PC\MGE.ini
-        basic: Optional\MGE\necro_PC\MGE.ini
+        high: Optional/MGE/top_PC/MGE.ini
+        middle: Optional/MGE/mid_PC/MGE.ini
+        low: Optional/MGE/low_PC/MGE.ini
+        basic: Optional/MGE/necro_PC/MGE.ini
   openMw:
-    application: OpenMW\openmw.exe
-    launcher: OpenMW\openmw-launcher.exe
-    config-folder: My Games\OpenMW
-    config-backup-folder: OpenMW\OpenMW_Config\backup
+    # Бинарники OpenMW внутри .app-бандла. Путь абсолютный, поэтому не приклеивается к game-folder.
+    application: /Applications/OpenMW.app/Contents/MacOS/openmw
+    launcher: /Applications/OpenMW.app/Contents/MacOS/openmw-launcher
+    # Абсолютный путь к конфигам OpenMW на macOS берётся как есть.
+    config-folder: Library/Preferences/openmw
+    config-backup-folder: OpenMW/OpenMW_Config/backup
     config-change-value: E:\M[FR]_Git
     templates:
-      high: OpenMW\OpenMW_Config\top_PC
-      middle: OpenMW\OpenMW_Config\mid_PC
-      low: OpenMW\OpenMW_Config\low_PC
-      basic: OpenMW\OpenMW_Config\necro_PC
+      high: OpenMW/OpenMW_Config/top_PC
+      middle: OpenMW/OpenMW_Config/mid_PC
+      low: OpenMW/OpenMW_Config/low_PC
+      basic: OpenMW/OpenMW_Config/necro_PC

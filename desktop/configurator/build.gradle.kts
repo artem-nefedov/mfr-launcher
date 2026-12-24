@@ -32,7 +32,7 @@ tasks.bootRun {
             "-Djava.awt.headless=false"
         )
     }
-    workingDir = File("E:\\Repository")
+    workingDir = File(System.getProperty("user.dir"))
 }
 
 tasks.withType<KotlinCompile> {

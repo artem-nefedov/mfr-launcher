@@ -214,7 +214,8 @@ class LauncherController(
     private suspend fun refreshStatus() {
         if (State.onlineMode.value.not()) return
         val status = when {
-            State.launcherUpdateStatus.value.needUpdate() -> Status.LAUNCHER_UPDATE
+            // Автообновление лаунчера отключено для macOS-порта: статус LAUNCHER_UPDATE никогда не выставляется,
+            // поэтому задача самообновления (рассчитанная на Windows) не запускается.
             State.gameInstalled.value.not() -> Status.GAME_INSTALL
             State.gameUpdateStatus.value.needUpdate() -> Status.GAME_UPDATE
             State.newLineAvailable.value != null -> Status.NEW_LINE

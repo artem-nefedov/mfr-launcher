@@ -91,8 +91,7 @@ tasks.bootRun {
             "-Djdk.tls.acknowledgeCloseNotify=true"
         )
     }
-//    workingDir = File("/Users/av-plekhanov/MFR")
-    workingDir = File("E:\\M[FR]")
+    workingDir = File(System.getProperty("user.dir"))
 }
 
 tasks.jar {
