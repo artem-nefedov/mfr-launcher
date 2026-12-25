@@ -33,11 +33,20 @@ class OpenMwService(
     suspend fun prepareTemplates() {
         val generator: (Path) -> Unit = { folder ->
             folder.resolve(templateConfigFileName).takeIf { it.exists() }?.also { template ->
-                template.readLines().map {
-                    it.replace(
+                template.readLines().map { line ->
+                    line.replace(
                         gameProperties.openMw.configChangeValue,
                         applicationProperties.gameFolder.absolutePathString()
-                    )
+                    ).let {
+                        // Шаблон рассчитан на Windows: в путях вида data="...\Data Files" остаётся
+                        // обратный слэш после подстановки каталога игры. На не-Windows конвертируем
+                        // разделитель в прямой слэш только для строк с путями к данным, чтобы не
+                        // трогать внутриигровые пути (например, звуки во fallback=...), которые
+                        // OpenMW ожидает именно с обратным слэшем.
+                        if (System.getProperty("os.name").startsWith("Windows")) it
+                        else if (pathKeys.any { key -> it.trimStart().startsWith(key) }) it.replace('\\', '/')
+                        else it
+                    }
                 }.also {
                     folder.resolve(configFileName).writeLines(it)
                 }
@@ -114,5 +123,6 @@ class OpenMwService(
         private const val configFileName = "openmw.cfg"
         private val configFiles = listOf("input_v3.xml", "launcher.cfg", configFileName, "settings.cfg")
         private const val templateConfigFileName = "openmw_template.cfg"
+        private val pathKeys = listOf("data=", "data-local=", "resources=")
     }
 }
