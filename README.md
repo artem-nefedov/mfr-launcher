@@ -1,5 +1,28 @@
 # Morrowind Fullrest Repack Launcher
 
+***Запуск клиента на macOS***
+
+Должен быть установлен OpenJDK 17.
+
+```
+brew install openjdk@17
+```
+
+Должен быть установлен OpenMW под мак (скачать можно на https://github.com/OpenMW/openmw/releases).
+
+Поправить путь game-folder в desktop/application/src/main/resources/application.yml
+
+Собрать и запустить jar.
+
+```
+./gradlew :desktop:application:bootJar
+
+/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home/bin/java \
+  -Djava.awt.headless=false -jar desktop/application/build/libs/application-3.3.1.jar
+```
+
+Разрешение экрана должно соответствовать реально поддерживаемому дисплеем (прописывается в ~/Library/Preferences/openmw/settings.cfg).
+
 ***Что это?***
 
 Morrowind Fullrest Repack Launcher - это файловый менеджер специально написанный для управления сборками игры TES III
